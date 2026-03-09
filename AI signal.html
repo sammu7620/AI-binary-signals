@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Binary Signals Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1222;
+      --panel: #111b31;
+      --line: #273c65;
+      --text: #eaf0ff;
+      --muted: #8ea4d7;
+      --blue: #4eaefe;
+      --green: #1af0a9;
+      --red: #ff6b86;
+      --gold: #f5cd73;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 550px at 90% -20%, rgba(78, 174, 254, 0.18), transparent 70%),
+        radial-gradient(850px 460px at -10% 120%, rgba(26, 240, 169, 0.1), transparent 70%),
+        var(--bg);
+      overflow: hidden;
+    }
+
+    .dashboard {
+      height: 100vh;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 280px 1fr 440px;
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f4f8ff;
+    }
+
+    .sub {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .left {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .asset-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      overflow: auto;
+    }
+
+    .asset-item {
+      border: 1px solid #27406d;
+      border-radius: 11px;
+      background: rgba(14, 24, 45, 0.85);
+      padding: 10px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+
+    .asset-item:hover, .asset-item.active {
+      border-color: var(--blue);
+      transform: translateX(3px);
+      background: rgba(23, 38, 67, 0.95);
+    }
+
+    .asset-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .asset-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .asset-type {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border: 1px solid #365b97;
+      border-radius: 999px;
+      color: #bcd4ff;
+    }
+
+    .asset-price {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .center {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: 84px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(17, 27, 49, 0.8);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tf-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid #355282;
+      background: rgba(17, 30, 56, 0.92);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .label {
+      font-size: 0.7rem;
+      color: #b8cdf7;
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #b7ccf7;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: #4a73b7;
+      color: #e7f1ff;
+    }
+
+    .btn.active {
+      border-color: #5a86cd;
+      background: rgba(78, 174, 254, 0.2);
+      color: #eaf3ff;
+    }
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid #35588f;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      color: #dbecff;
+      font-weight: 700;
+      background: rgba(39, 72, 122, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(26, 240, 169, 0.6);
+      animation: pulse 1.6s infinite;
+    }
+
+    .status-panel {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(13, 22, 40, 0.86);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .countdown {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #eef4ff;
+      letter-spacing: 1px;
+    }
+
+    .hint {
+      color: #9eb4df;
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .right {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .signals-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .next {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .signal-list {
+      border: 1px solid #28406d;
+      border-radius: 12px;
+      background: rgba(11, 19, 35, 0.9);
+      padding: 10px;
+      overflow: auto;
+      max-height: calc(100vh - 170px);
+      display: grid;
+      gap: 9px;
+    }
+
+    .signal-card {
+      border: 1px solid #2b4575;
+      border-radius: 11px;
+      background: linear-gradient(170deg, rgba(19, 33, 61, 0.95), rgba(10, 18, 34, 0.95));
+      padding: 10px;
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 10px;
+    }
+
+    .f {
+      display: block;
+      font-size: 0.64rem;
+      color: #99b0dd;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      letter-spacing: 0.3px;
+    }
+
+    .v {
+      font-size: 0.78rem;
+      color: #e8efff;
+      font-weight: 600;
+    }
+
+    .buy { color: var(--green); font-weight: 700; }
+    .sell { color: var(--red); font-weight: 700; }
+    .green { color: var(--green); font-weight: 700; }
+    .red { color: var(--red); font-weight: 700; }
+
+    .chat {
+      margin-top: 9px;
+      border: 1px solid #2b4575;
+      border-radius: 12px;
+      padding: 10px;
+      background: linear-gradient(170deg, rgba(19, 33, 61, 0.95), rgba(10, 18, 34, 0.95));
+    }
+
+    .chat-title {
+      margin: 0;
+      font-size: 0.79rem;
+      color: #dce9ff;
+    }
+
+    .chat-text {
+      margin-top: 7px;
+      font-size: 0.75rem;
+      color: #c7d8fb;
+      white-space: pre-line;
+      line-height: 1.42;
+      max-height: 150px;
+      overflow: auto;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(26, 240, 169, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(26, 240, 169, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(26, 240, 169, 0); }
+    }
+
+    @media (max-width: 1250px) {
+      body { overflow: auto; }
+      .dashboard {
+        height: auto;
+        min-height: 100vh;
+        grid-template-columns: 1fr;
+      }
+      .signal-list { max-height: 430px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="left card">
+      <h2 class="title">Assets</h2>
+      <div class="sub">Forex, Crypto, Metals (API symbols)</div>
+      <ul id="assetList" class="asset-list"></ul>
+    </aside>
+
+    <main class="center card">
+      <div class="topbar">
+        <div>
+          <h1 class="title" style="font-size:1.08rem;margin:0;">AI Binary Signal Engine</h1>
+          <div class="sub">Signals generated only on closed candles</div>
+        </div>
+        <div class="controls">
+          <div id="tfWrap" class="tf-wrap"></div>
+          <div class="live"><span class="dot"></span><span id="liveText">LIVE</span></div>
+        </div>
+      </div>
+
+      <section class="status-panel">
+        <div>
+          <div class="sub">Next signal in</div>
+          <div id="nextSignalCountdown" class="countdown">00:00:00</div>
+          <div id="nextSignalAt" class="sub"></div>
+        </div>
+        <div class="hint">
+          Candle-close logic:
+          <br />1. Wait for selected timeframe candle close.
+          <br />2. Fetch fresh market candles from API.
+          <br />3. Run AI analysis on closed candles only.
+          <br />4. Publish new BUY/SELL signal.
+        </div>
+      </section>
+    </main>
+
+    <aside class="right card">
+      <div class="signals-head">
+        <div>
+          <h2 class="title">Signals</h2>
+          <div class="sub">Closed candle analysis only</div>
+        </div>
+        <div id="nextSignalMini" class="next"></div>
+      </div>
+      <div id="signalList" class="signal-list"></div>
+      <div class="chat">
+        <h3 class="chat-title">AI Chatbot</h3>
+        <div id="chatText" class="chat-text">Waiting for first closed-candle signal...</div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const API_URL = "https://api.binance.com/api/v3/klines";
+    const intervals = ["1m", "5m", "15m", "1h"];
+    const intervalMs = { "1m": 60000, "5m": 300000, "15m": 900000, "1h": 3600000 };
+
+    const assets = [
+      { label: "EUR/USD", apiSymbol: "EURUSDT", type: "FOREX" },
+      { label: "GBP/USD", apiSymbol: "GBPUSDT", type: "FOREX" },
+      { label: "AUD/USD", apiSymbol: "AUDUSDT", type: "FOREX" },
+      { label: "BTC/USDT", apiSymbol: "BTCUSDT", type: "CRYPTO" },
+      { label: "ETH/USDT", apiSymbol: "ETHUSDT", type: "CRYPTO" },
+      { label: "BNB/USDT", apiSymbol: "BNBUSDT", type: "CRYPTO" },
+      { label: "XAU/USD (PAXG)", apiSymbol: "PAXGUSDT", type: "METAL" },
+      { label: "XAG/USD (proxy)", apiSymbol: "XRPUSDT", type: "METAL" },
+      { label: "SOL/USDT", apiSymbol: "SOLUSDT", type: "CRYPTO" },
+      { label: "LINK/USDT", apiSymbol: "LINKUSDT", type: "CRYPTO" }
+    ];
+
+    const state = {
+      activeInterval: "1m",
+      selectedAsset: assets[0].apiSymbol,
+      prices: {},
+      signals: {},
+      lastProcessedBucket: null,
+      timer: null
+    };
+
+    function getSessionName() {
+      const h = new Date().getUTCHours();
+      if (h >= 0 && h < 7) return "Asian Session";
+      if (h >= 7 && h < 13) return "London Session";
+      if (h >= 13 && h < 21) return "New York Session";
+      return "Post-Market";
+    }
+
+    function formatCountdown(seconds) {
+      const h = Math.floor(seconds / 3600).toString().padStart(2, "0");
+      const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, "0");
+      const s = Math.floor(seconds % 60).toString().padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}:${d.getSeconds().toString().padStart(2, "0")}`;
+    }
+
+    function displayPrice(symbol, price) {
+      if (symbol.startsWith("BTC")) return price.toFixed(2);
+      if (symbol.startsWith("ETH") || symbol.startsWith("BNB") || symbol.startsWith("PAXG") || symbol.startsWith("SOL") || symbol.startsWith("LINK")) return price.toFixed(3);
+      return price.toFixed(5);
+    }
+
+    function renderTimeframeButtons() {
+      const wrap = document.getElementById("tfWrap");
+      wrap.innerHTML = `<span class="label">Timeframe</span>` + intervals.map((tf) =>
+        `<button class="btn ${state.activeInterval === tf ? "active" : ""}" data-tf="${tf}">${tf}</button>`
+      ).join("");
+
+      wrap.querySelectorAll("[data-tf]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tf = btn.dataset.tf;
+          if (tf === state.activeInterval) return;
+          state.activeInterval = tf;
+          state.lastProcessedBucket = null;
+          renderTimeframeButtons();
+          renderSignals();
+          updateNextSignalCountdown();
+          runSignalCycle(true);
+        });
+      });
+    }
+
+    function renderAssets() {
+      const list = document.getElementById("assetList");
+      list.innerHTML = assets.map((a) => `
+        <li class="asset-item ${state.selectedAsset === a.apiSymbol ? "active" : ""}" data-symbol="${a.apiSymbol}">
+          <div class="asset-top">
+            <span class="asset-name">${a.label}</span>
+            <span class="asset-type">${a.type}</span>
+          </div>
+          <div class="asset-price">${state.prices[a.apiSymbol] ? displayPrice(a.apiSymbol, state.prices[a.apiSymbol]) : "--"}</div>
+        </li>
+      `).join("");
+
+      list.querySelectorAll("[data-symbol]").forEach((item) => {
+        item.addEventListener("click", () => {
+          state.selectedAsset = item.dataset.symbol;
+          renderAssets();
+          renderChat();
+        });
+      });
+    }
+
+    function normalizeKline(row) {
+      return {
+        openTime: Number(row[0]),
+        open: Number(row[1]),
+        high: Number(row[2]),
+        low: Number(row[3]),
+        close: Number(row[4]),
+        volume: Number(row[5]),
+        closeTime: Number(row[6])
+      };
+    }
+
+    async function fetchClosedCandles(symbol, tf, limit = 120) {
+      const url = `${API_URL}?symbol=${symbol}&interval=${tf}&limit=${limit}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`API ${res.status} ${res.statusText}`);
+      const raw = await res.json();
+      if (!Array.isArray(raw) || raw.length < 30) throw new Error(`Not enough candle data for ${symbol}`);
+      const candles = raw.map(normalizeKline);
+      const current = candles[candles.length - 1];
+      const closedSet = candles.slice(0, -1);
+      return { current, closedSet };
+    }
+
+    function buildSignal(asset, tf, closedSet) {
+      const last = closedSet[closedSet.length - 1];
+      const prev = closedSet[closedSet.length - 2] || last;
+      const closes = closedSet.map(c => c.close);
+      const highs = closedSet.map(c => c.high);
+      const lows = closedSet.map(c => c.low);
+      const volumes = closedSet.map(c => c.volume);
+
+      const sma = (arr, len) => arr.slice(-len).reduce((a, b) => a + b, 0) / len;
+      const ma5 = sma(closes, Math.min(5, closes.length));
+      const ma20 = sma(closes, Math.min(20, closes.length));
+      const trendBias = ma5 >= ma20 ? 1 : -1;
+
+      const lookback = closedSet.slice(-15, -1);
+      const resistance = Math.max(...lookback.map(c => c.high));
+      const support = Math.min(...lookback.map(c => c.low));
+      const breakoutBias = last.close > resistance ? 1 : last.close < support ? -1 : 0;
+
+      const liquidityBias = (last.low < support && last.close > support) ? 1 : (last.high > resistance && last.close < resistance) ? -1 : 0;
+      const structureBias = (last.high > prev.high && last.low > prev.low) ? 1 : (last.high < prev.high && last.low < prev.low) ? -1 : 0;
+
+      const swingH = Math.max(...highs.slice(-35));
+      const swingL = Math.min(...lows.slice(-35));
+      const fib618 = swingL + (swingH - swingL) * 0.618;
+      const fibBias = last.close >= fib618 ? 1 : -1;
+
+      const volAvg = volumes.slice(-25, -1).reduce((a, b) => a + b, 0) / Math.max(1, volumes.slice(-25, -1).length);
+      const volBias = last.volume > volAvg * 1.2 ? 1 : last.volume < volAvg * 0.8 ? -1 : 0;
+
+      const session = getSessionName();
+      const sessionBias = session === "London Session" || session === "New York Session" ? 2 : 1;
+
+      const score = 50 + trendBias * 10 + breakoutBias * 8 + liquidityBias * 8 + structureBias * 7 + fibBias * 5 + volBias * 4 + sessionBias;
+      const signal = score >= 50 ? "BUY" : "SELL";
+      const nextCandle = signal === "BUY" ? "Green" : "Red";
+      const probability = Math.min(93, Math.max(60, Math.round(60 + Math.abs(score - 50) * 0.85)));
+
+      return {
+        pair: asset.label,
+        symbol: asset.apiSymbol,
+        timeframe: tf,
+        signal,
+        nextCandle,
+        probability,
+        explanation:
+`AI Analysis:
+Pair: ${asset.label}
+Timeframe: ${tf}
+Trend: ${signal === "BUY" ? "Bullish" : "Bearish"}
+${liquidityBias === 1 ? "Liquidity sweep below support detected" : liquidityBias === -1 ? "Liquidity sweep above resistance detected" : "Liquidity zone interaction observed"}
+${breakoutBias === 1 ? "Upside breakout detected" : breakoutBias === -1 ? "Downside breakout detected" : "No active breakout"}
+${structureBias === 1 ? "Market structure shifted upward" : structureBias === -1 ? "Market structure shifted downward" : "Structure neutral"}
+Session: ${session}
+Probability: ${probability}%
+Expected next candle: ${nextCandle}
+Signal: ${signal}`
+      };
+    }
+
+    async function generateSignalsFromClosedCandles() {
+      const tf = state.activeInterval;
+      await Promise.all(assets.map(async (asset) => {
+        try {
+          const { current, closedSet } = await fetchClosedCandles(asset.apiSymbol, tf, 130);
+          state.prices[asset.apiSymbol] = current.close;
+          state.signals[asset.apiSymbol] = buildSignal(asset, tf, closedSet);
+        } catch (err) {
+          console.error(`Signal generation failed for ${asset.apiSymbol}:`, err);
+        }
+      }));
+      renderAssets();
+      renderSignals();
+      renderChat();
+      document.getElementById("liveText").textContent = "LIVE";
+    }
+
+    function renderSignals() {
+      const list = document.getElementById("signalList");
+      list.innerHTML = assets.map((asset) => {
+        const s = state.signals[asset.apiSymbol];
+        if (!s || s.timeframe !== state.activeInterval) {
+          return `
+            <div class="signal-card">
+              <span class="f">Pair</span><span class="v">${asset.label}</span>
+              <div class="sub">Waiting for closed candle on ${state.activeInterval}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="signal-card">
+            <div class="signal-grid">
+              <div><span class="f">Pair</span><span class="v">${s.pair}</span></div>
+              <div><span class="f">Timeframe</span><span class="v">${s.timeframe}</span></div>
+              <div><span class="f">Signal</span><span class="v ${s.signal === "BUY" ? "buy" : "sell"}">${s.signal}</span></div>
+              <div><span class="f">Next Candle</span><span class="v ${s.nextCandle === "Green" ? "green" : "red"}">${s.nextCandle}</span></div>
+              <div><span class="f">Probability</span><span class="v">${s.probability}%</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChat() {
+      const signal = state.signals[state.selectedAsset];
+      document.getElementById("chatText").textContent = signal
+        ? signal.explanation
+        : "Waiting for first closed-candle signal...";
+    }
+
+    function updateNextSignalCountdown() {
+      const tfMs = intervalMs[state.activeInterval];
+      const now = Date.now();
+      const nextClose = Math.floor(now / tfMs) * tfMs + tfMs;
+      const seconds = Math.max(0, Math.floor((nextClose - now) / 1000));
+      const countdown = formatCountdown(seconds);
+      document.getElementById("nextSignalCountdown").textContent = countdown;
+      document.getElementById("nextSignalAt").textContent = `Next candle close: ${formatTime(nextClose)} (${state.activeInterval})`;
+      document.getElementById("nextSignalMini").textContent = `Next signal in: ${countdown}`;
+      return { nextClose, seconds };
+    }
+
+    async function runSignalCycle(force = false) {
+      const tfMs = intervalMs[state.activeInterval];
+      const bucket = Math.floor(Date.now() / tfMs);
+      if (!force && state.lastProcessedBucket === bucket) return;
+      state.lastProcessedBucket = bucket;
+      await generateSignalsFromClosedCandles();
+    }
+
+    function boot() {
+      renderTimeframeButtons();
+      renderAssets();
+      renderSignals();
+      renderChat();
+
+      runSignalCycle(true);
+      updateNextSignalCountdown();
+
+      state.timer = setInterval(() => {
+        const { seconds } = updateNextSignalCountdown();
+        if (seconds === 0) {
+          runSignalCycle(false);
+        }
+      }, 1000);
+    }
+
+    window.addEventListener("load", boot);
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Binary Trading Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="left card">
+      <h2 class="title">Assets</h2>
+      <p class="sub">Public market pairs</p>
+      <ul id="assetList" class="asset-list"></ul>
+    </aside>
+
+    <main class="center">
+      <section class="topbar card">
+        <div>
+          <h1 class="title main-title">AI Binary Trading Dashboard</h1>
+          <p class="sub">Live chart + candle-close signal engine</p>
+        </div>
+
+        <div class="controls">
+          <div id="tfWrap" class="tf-wrap"></div>
+          <div class="live-pill"><span class="dot"></span><span id="liveState">LIVE</span></div>
+        </div>
+      </section>
+
+      <section class="chart card">
+        <div id="chartContainer"></div>
+      </section>
+
+      <section class="countdown card">
+        <div>
+          <p class="sub">Next signal in</p>
+          <p id="nextSignalCountdown" class="countdown-value">00:00:00</p>
+          <p id="nextSignalMeta" class="sub"></p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right card">
+      <div class="signals-head">
+        <div>
+          <h2 class="title">Signals</h2>
+          <p class="sub">Generated only after candle close</p>
+        </div>
+        <p id="nextSignalMini" class="next-mini"></p>
+      </div>
+
+      <div id="signalList" class="signal-list"></div>
+
+      <section class="chat card">
+        <h3 class="chat-title">AI Chatbot</h3>
+        <p id="chatText" class="chat-text">Waiting for first signal...</p>
+      </section>
+
+      <p id="apiError" class="api-error"></p>
+    </aside>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
